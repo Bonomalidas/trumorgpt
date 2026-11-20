@@ -2,3 +2,5 @@ python-dotenv
 requests
 tqdm
 pytest
+pandas
+pyarrow
