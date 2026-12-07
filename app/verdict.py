@@ -6,12 +6,13 @@ from app.triples import extract_triples, parse_json
 PROMPT = """You are a careful health fact-checker.
 Claim: {claim}
 
-Evidence from a Wikipedia knowledge graph. A direct link means the two topics are connected on
-Wikipedia, which shows they are related but does NOT by itself show the claim is true.
-No link is a weak sign the claim is unsupported.
+Background from a Wikipedia knowledge graph. It is incomplete: news events and specific facts
+usually have no entry. A missing link is NOT evidence against a claim. A direct link only shows
+the two topics are related, not that the claim is true. Use it as a minor hint.
 {evidence}
 
-Use the evidence together with your own medical knowledge.
+Decide mainly from your own knowledge. Answer True or False whenever you can judge;
+use Undetermined only if you truly cannot.
 Answer with JSON only: {{"verdict": "True" or "False" or "Undetermined", "reason": "one short sentence"}}"""
 
 _kb = None
@@ -27,7 +28,7 @@ def get_kb():
 def describe(head, rel, tail, s):
     if not s["known"]:
         return f"- ({head}) -- {rel} -- ({tail}): at least one of these is missing from the graph."
-    link = f"directly linked ({s['relation']})" if s["direct"] else "NO direct link"
+    link = f"directly linked ({s['relation']})" if s["direct"] else "no direct link (says nothing either way)"
     shared = ", ".join(s["shared"][:6]) or "none"
     return f"- ({head}) -- {rel} -- ({tail}): {link}; overlap {s['jaccard']}; shared topics: {shared}"
 
